@@ -270,6 +270,9 @@ export async function backfillLrFromLinkedInvoice(
     companyInvoiceNo?: string | null;
     companyInvoiceDate?: string | null;
     companyEwayBillNo?: string | null;
+    principalCompany?: string | null;
+    branchName?: string | null;
+    source?: string | null;
     date?: string | null;
   },
 ): Promise<void> {
@@ -280,6 +283,9 @@ export async function backfillLrFromLinkedInvoice(
       companyInvoiceNo: true,
       companyInvoiceDate: true,
       companyEwayBillNo: true,
+      principalCompany: true,
+      ocrBranchName: true,
+      ocrSource: true,
     },
   });
   if (!lr) return;
@@ -293,6 +299,9 @@ export async function backfillLrFromLinkedInvoice(
   if (!lr.companyInvoiceNo && incomingInvoiceNo) update.companyInvoiceNo = incomingInvoiceNo;
   if (!lr.companyInvoiceDate && incomingInvoiceDate) update.companyInvoiceDate = incomingInvoiceDate;
   if (!lr.companyEwayBillNo && fields.companyEwayBillNo?.trim()) update.companyEwayBillNo = fields.companyEwayBillNo.trim();
+  if (!lr.principalCompany && fields.principalCompany?.trim()) update.principalCompany = fields.principalCompany.trim();
+  if (fields.branchName?.trim() && lr.ocrBranchName !== fields.branchName.trim()) update.ocrBranchName = fields.branchName.trim();
+  if (fields.source?.trim() && lr.ocrSource !== fields.source.trim()) update.ocrSource = fields.source.trim();
   // Also fill legacy invoiceNo if blank (used by the auto-link matcher)
   if (!lr.invoiceNo && incomingInvoiceNo) update.invoiceNo = incomingInvoiceNo;
 

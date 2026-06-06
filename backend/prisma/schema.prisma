@@ -146,6 +146,8 @@ model Lr {
 
   // Parties
   principalCompany    String?
+  ocrBranchName       String?
+  ocrSource           String?
   billToParty         String?   // consignee
   shipToParty         String?
   deliveryDestination String?

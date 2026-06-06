@@ -14,6 +14,11 @@ const LOCATION_CONTAINED_BY_TARGET_SCORE = 0.8;
 const LOCATION_WORDS_MATCH_SCORE = 0.75;
 const LOCATION_MATCH_CONFIDENCE_THRESHOLD = 0.8;
 
+function normalizeOcrLocationDisplay(value: string | null | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed.toUpperCase() : undefined;
+}
+
 function mapExtractedRecordToLearnedFields(
   extracted: {
     lrNo: string | null;
@@ -329,6 +334,8 @@ async function autoCreateLrRecord(
       billToParty: fields.billToParty?.trim() || undefined,
       shipToParty: fields.shipToParty?.trim() || undefined,
       principalCompany: fields.principalCompany?.trim() || undefined,
+      ocrBranchName: normalizeOcrLocationDisplay(fields.branchName),
+      ocrSource: normalizeOcrLocationDisplay(fields.source),
       loadingSlipNo: fields.loadingSlipNo?.trim() || undefined,
       companyInvoiceNo: fields.companyInvoiceNo?.trim() || undefined,
       companyInvoiceDate: fields.companyInvoiceDate?.trim() || undefined,
@@ -525,6 +532,9 @@ export async function syncLrRecordsFromDocuments(): Promise<{
           companyInvoiceNo: true,
           companyInvoiceDate: true,
           companyEwayBillNo: true,
+          principalCompany: true,
+          branchName: true,
+          source: true,
           date: true,
         },
       },
@@ -540,6 +550,9 @@ export async function syncLrRecordsFromDocuments(): Promise<{
       companyInvoiceNo: inv.extractedData.companyInvoiceNo,
       companyInvoiceDate: inv.extractedData.companyInvoiceDate,
       companyEwayBillNo: inv.extractedData.companyEwayBillNo,
+      principalCompany: inv.extractedData.principalCompany,
+      branchName: inv.extractedData.branchName,
+      source: inv.extractedData.source,
       date: inv.extractedData.date,
     });
     backfilled++;
@@ -713,6 +726,9 @@ export async function saveOcrResults(
         companyInvoiceNo: fields.companyInvoiceNo,
         companyInvoiceDate: fields.companyInvoiceDate,
         companyEwayBillNo: fields.companyEwayBillNo,
+        principalCompany: fields.principalCompany,
+        branchName: fields.branchName,
+        source: fields.source,
         date: fields.date,
       });
     }
@@ -843,6 +859,9 @@ export async function saveReviewedData(documentId: string, payload: ReviewPayloa
         companyInvoiceNo: updatedExtracted.companyInvoiceNo,
         companyInvoiceDate: updatedExtracted.companyInvoiceDate,
         companyEwayBillNo: updatedExtracted.companyEwayBillNo,
+        principalCompany: updatedExtracted.principalCompany,
+        branchName: updatedExtracted.branchName,
+        source: updatedExtracted.source,
         date: updatedExtracted.date,
       });
     }

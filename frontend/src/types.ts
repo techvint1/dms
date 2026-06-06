@@ -15,6 +15,8 @@ export interface Lr {
   companyInvoiceNo: string | null;
   companyEwayBillNo: string | null;
   principalCompany: string | null;
+  ocrBranchName?: string | null;
+  ocrSource?: string | null;
   billToParty: string | null;
   shipToParty: string | null;
   deliveryDestination: string | null;

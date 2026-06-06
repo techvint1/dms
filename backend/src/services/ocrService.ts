@@ -63,11 +63,6 @@ function parseExtractedFields(parsed: Record<string, unknown>, documentType: Doc
   if (WEIGHMENT_TYPES.includes(documentType)) {
     return restrictToWeighmentFields(normalized);
   }
-  // principalCompany is only meaningful on invoices; strip it from LR documents
-  // to prevent the transporter header from being misidentified as the principal company.
-  if (documentType === 'LR') {
-    normalized.principalCompany = undefined;
-  }
   return normalized;
 }
 
@@ -103,10 +98,11 @@ STEP 2 — Extract fields according to the identified document type using the ru
 - companyEwayBillNo: E-Way Bill number — look for "E-Way Bill No", "E-Way Bill No.", "EWB No."
 - vehicleNo: Truck/vehicle registration number — look for "Truck No.", "Vehicle No.", "Lorry No.", "Truck No"
 - date: LR date or document date in YYYY-MM-DD (convert DD/MM/YYYY or DD-MM-YYYY)
+- principalCompany: The principal/seller company name shown in the company header box. Use the same company box whose address appears directly below it. Do not use the transporter header unless it is clearly the principal company's box.
 - billToParty: The "BILL TO PARTY" company name
 - shipToParty: The "SHIP TO PARTY" company name (delivery address party)
-- branchName: The locality/area from the sender's header address block, normalized to UPPERCASE (e.g. "DRONAGIRI"). Look for the locality token before the city/district in the "From" address. Also check "From Destination" label.
-- source: The source city/location from the sender's header address block, normalized to UPPERCASE (e.g. "NAVI MUMBAI"). Prefer the city token immediately following locality in the same address line.
+- branchName: Derive this from the address lines printed directly below the principalCompany in the same box. Extract the locality/area/branch token, normalized to UPPERCASE (e.g. "DRONAGIRI"). Do not derive it from system workflow values.
+- source: Derive this from the same principalCompany address box. Extract the city/source location token, normalized to UPPERCASE (e.g. "NAVI MUMBAI"). This is a geographic location, not values like INTERNAL/PORTAL/API/EMAIL_IMPORT.
 - productName: Product or commodity being transported — look for "PRODUCT", "Goods Description", "Item"
 - quantity: Quantity with unit — look for "QUANTITY IN MT", "Qty", e.g. "35.38 MT" or "500 Bags"
 - quantityInMt: Numeric quantity in metric tonnes — extract only the number from quantity, e.g. 35.38 (float). Return null if unit is not MT/MTS/tonnes.
@@ -131,9 +127,9 @@ Extract ONLY the two fields below. Set every other field to null.
 - lrNo: LR number referenced in the invoice — look for "LR No.", "LR No"
 - billToParty: "BILL TO" party name
 - shipToParty: "SHIP TO" party name
-- principalCompany: The sender/issuer company name from the top header block (e.g. "MY HOME INDUSTRIES PRIVATE LIMITED"). This is the company that issued the invoice.
-- branchName: The branch name — look for an explicit "Branch:" label in the company header area, normalized to UPPERCASE. If no "Branch:" label exists, extract the locality from the company address block (e.g. "DRONAGIRI").
-- source: The source location — look for an explicit "Source:" label in the company header area. If no label exists, extract the city/location token from the same company address block (e.g. "NAVI MUMBAI"), normalized to UPPERCASE.
+- principalCompany: The sender/issuer company name from the top company header box (e.g. "MY HOME INDUSTRIES PRIVATE LIMITED"). This is the company that issued the invoice.
+- branchName: The branch/locality from the address printed directly below principalCompany in the same header box, normalized to UPPERCASE. If there is an explicit "Branch:" label, prefer it.
+- source: The city/source location from the address printed directly below principalCompany in the same header box, normalized to UPPERCASE. If there is an explicit "Source:" label, prefer it. This is a location, not INTERNAL/PORTAL/API/EMAIL_IMPORT.
 - productName: Item/product name from line items
 - quantity: Quantity from line items with unit
 - quantityInMt: Numeric quantity in metric tonnes from line items (float), e.g. 35.38
@@ -183,6 +179,7 @@ Important rules:
 - For dates: convert DD/MM/YYYY → YYYY-MM-DD and DD-MM-YYYY → YYYY-MM-DD. Read the year digit by digit carefully (e.g. 2-0-2-5 = 2025, not 2020).
 - For weighment slips the date often appears alongside a time stamp like "DT:16-09-2025 TM:12:05" — extract only the date portion.
 - quantityInMt and quantityInBags must be plain numbers (no units), e.g. 35.38 not "35.38 MT".
+- branchName and source must come from the principalCompany address block when that block exists.
 - If a field is not present or cannot be read clearly, return null for that field.
 - Always extract rawText with the complete readable text from the document.`;
 
