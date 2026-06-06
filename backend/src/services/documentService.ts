@@ -14,7 +14,7 @@ const LOCATION_CONTAINED_BY_TARGET_SCORE = 0.8;
 const LOCATION_WORDS_MATCH_SCORE = 0.75;
 const LOCATION_MATCH_CONFIDENCE_THRESHOLD = 0.8;
 
-function normalizeOcrLocationDisplay(value: string | null | undefined): string | undefined {
+function formatLocationDisplay(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed.toUpperCase() : undefined;
 }
@@ -334,8 +334,8 @@ async function autoCreateLrRecord(
       billToParty: fields.billToParty?.trim() || undefined,
       shipToParty: fields.shipToParty?.trim() || undefined,
       principalCompany: fields.principalCompany?.trim() || undefined,
-      ocrBranchName: normalizeOcrLocationDisplay(fields.branchName),
-      ocrSource: normalizeOcrLocationDisplay(fields.source),
+      ocrBranchName: formatLocationDisplay(fields.branchName),
+      ocrSource: formatLocationDisplay(fields.source),
       loadingSlipNo: fields.loadingSlipNo?.trim() || undefined,
       companyInvoiceNo: fields.companyInvoiceNo?.trim() || undefined,
       companyInvoiceDate: fields.companyInvoiceDate?.trim() || undefined,
