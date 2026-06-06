@@ -44,6 +44,11 @@ export function normalizeVehicleNo(v: string): string {
   return v.trim().toUpperCase().replace(/\s+/g, '');
 }
 
+function normalizeLocationValue(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed.toUpperCase() : null;
+}
+
 /** Normalise an LR / invoice number: uppercase, strip leading/trailing space. */
 export function normalizeRefNo(s: string): string {
   return s.trim().toUpperCase();
@@ -303,12 +308,14 @@ export async function backfillLrFromLinkedInvoice(
   // Refresh OCR-derived display fields from the linked invoice whenever the
   // invoice carries a newer value, because the dashboard should mirror the
   // principal-company address block extracted by OCR rather than stale fallback data.
-  const incomingBranchName = fields.branchName?.trim().toUpperCase() || null;
-  const incomingSource = fields.source?.trim().toUpperCase() || null;
-  if (incomingBranchName && (lr.ocrBranchName?.trim().toUpperCase() || null) !== incomingBranchName) {
+  const incomingBranchName = normalizeLocationValue(fields.branchName);
+  const incomingSource = normalizeLocationValue(fields.source);
+  const currentBranchName = normalizeLocationValue(lr.ocrBranchName);
+  const currentSource = normalizeLocationValue(lr.ocrSource);
+  if (incomingBranchName && currentBranchName !== incomingBranchName) {
     update.ocrBranchName = incomingBranchName;
   }
-  if (incomingSource && (lr.ocrSource?.trim().toUpperCase() || null) !== incomingSource) {
+  if (incomingSource && currentSource !== incomingSource) {
     update.ocrSource = incomingSource;
   }
   // Also fill legacy invoiceNo if blank (used by the auto-link matcher)
