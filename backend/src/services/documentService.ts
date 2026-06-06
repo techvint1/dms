@@ -15,6 +15,7 @@ const LOCATION_WORDS_MATCH_SCORE = 0.75;
 const LOCATION_MATCH_CONFIDENCE_THRESHOLD = 0.8;
 
 function formatLocationDisplay(value: string | null | undefined): string | undefined {
+  if (value == null) return undefined;
   const trimmed = value?.trim();
   return trimmed ? trimmed.toUpperCase() : undefined;
 }

@@ -303,8 +303,14 @@ export async function backfillLrFromLinkedInvoice(
   // Refresh OCR-derived display fields from the linked invoice whenever the
   // invoice carries a newer value, because the dashboard should mirror the
   // principal-company address block extracted by OCR rather than stale fallback data.
-  if (fields.branchName?.trim() && lr.ocrBranchName !== fields.branchName.trim()) update.ocrBranchName = fields.branchName.trim();
-  if (fields.source?.trim() && lr.ocrSource !== fields.source.trim()) update.ocrSource = fields.source.trim();
+  const incomingBranchName = fields.branchName?.trim().toUpperCase() || null;
+  const incomingSource = fields.source?.trim().toUpperCase() || null;
+  if (incomingBranchName && (lr.ocrBranchName?.trim().toUpperCase() || null) !== incomingBranchName) {
+    update.ocrBranchName = incomingBranchName;
+  }
+  if (incomingSource && (lr.ocrSource?.trim().toUpperCase() || null) !== incomingSource) {
+    update.ocrSource = incomingSource;
+  }
   // Also fill legacy invoiceNo if blank (used by the auto-link matcher)
   if (!lr.invoiceNo && incomingInvoiceNo) update.invoiceNo = incomingInvoiceNo;
 
